@@ -10,12 +10,6 @@ Autoformer combines series decomposition with an Auto-Correlation mechanism to d
 
 Autoformer progressively decomposes the input series into trend and seasonal components and refines them through its encoder and decoder.
 
-<p align="center">
-<img src="./pic/Autoformer.png" height="250" alt="Autoformer architecture" />
-<br><br>
-<b>Figure 1.</b> Autoformer encoder-decoder architecture.
-</p>
-
 **2. Series-wise Auto-Correlation and Hydrological Gate**
 
 Auto-Correlation uses the Fourier transform to find highly correlated time delays and aggregates information across those delays. Lformer applies a Hydrological Gate to the encoder's Auto-Correlation values using only observed Kim Long water levels from the input window.
@@ -27,11 +21,6 @@ Auto-Correlation uses the Fourier transform to find highly correlated time delay
 | From 2.0 m to below 3.5 m | 3 |
 | 3.5 m or higher | 4 |
 
-<p align="center">
-<img src="./pic/Auto-Correlation.png" height="250" alt="Auto-Correlation mechanism" />
-<br><br>
-<b>Figure 2.</b> Auto-Correlation mechanism used by Autoformer and extended by Lformer.
-</p>
 
 The gate uses observed water levels only; forecast-horizon water levels are never used to compute it. The report specifies the alert thresholds but not a multiplier formula. The 1/2/3/4 mapping shown above is the implementation used in this repository.
 
@@ -79,84 +68,6 @@ python run.py --is_training 1 --model_id kimlong_72_48 --model Lformer --data hy
 
 Add `--do_predict` to generate an additional forecast for the latest input window after testing. This `real_prediction.npy` output is saved in standardized units. Test metrics are inverse-transformed and reported in meters.
 
-4. **Run the original Autoformer benchmarks.** The benchmark scripts are under `scripts/` and require the corresponding datasets and a Bash-compatible shell:
-
-```bash
-bash ./scripts/ETT_script/Autoformer_ETTm1.sh
-bash ./scripts/ECL_script/Autoformer.sh
-bash ./scripts/Exchange_script/Autoformer.sh
-bash ./scripts/Traffic_script/Autoformer.sh
-bash ./scripts/Weather_script/Autoformer.sh
-bash ./scripts/ILI_script/Autoformer.sh
-```
-
-For the original Autoformer experiments, use `--model Autoformer`; the hydrological gate is enabled only with `--model Lformer`.
-
-### Output files
-
-- Best checkpoint: `checkpoints/<setting>/checkpoint.pth`
-- Test metrics, predictions, and ground truth: `results/<setting>/`
-- Test forecast plots: `test_results/<setting>/`
-- Latest-window forecast, when `--do_predict` is enabled: `results/<setting>/real_prediction.npy`
-
-### Reproduce with Docker
-
-The repository includes a Docker setup for the original benchmark experiments. From a Linux shell or WSL environment with Docker, NVIDIA Container Toolkit, and `make`:
-
-1. Build the image: `make init`
-2. Download and prepare the original benchmark datasets: `make get_dataset`
-3. Run a benchmark script, for example:
-
-```bash
-make run_module module="bash scripts/ETT_script/Autoformer_ETTm1.sh"
-```
-
-The Docker volume mounts the repository directory. To run Lformer in Docker, place the hydrology workbook inside that directory (for example, `data/data.xlsx`) and set `--root_path ./data`.
-
-### A Simple Example
-
-See [`predict.ipynb`](./predict.ipynb) for an example forecasting workflow.
-
-## Special-Designed Implementation
-
-- **Speedup Auto-Correlation:** The correlation mechanism uses FFT-based lag discovery and aggregates values at selected time delays.
-- **Without positional embedding:** Series-wise connections preserve sequential information without a separate positional embedding.
-- **Hydrological Gate:** Lformer denormalizes observed target levels to meters and applies the threshold multipliers to encoder correlations.
-- **Chronological hydrology split:** The data loader uses year-based train/validation/test splits and fits its scaler on training data only.
-
-## Main Results
-
-The following metrics are reported in the thesis report. They are included for reference and have **not** been reproduced by running this repository's commands.
-
-| Model | R² | RMSE (m) | MAE (m) |
-| --- | ---: | ---: | ---: |
-| LSTM | 0.8922 | 0.2386 | 0.1221 |
-| Transformer | 0.9082 | 0.2202 | 0.0979 |
-| Autoformer | 0.9235 | 0.2010 | 0.0912 |
-| Lformer | 0.9614 | 0.1415 | 0.0524 |
-
-Reproducing these results requires the same dataset, input variables, split, sequence lengths, and training procedure as the report. Results from other configurations may differ.
-
-## Baselines
-
-- [x] Autoformer
-- [x] Lformer
-- [x] Informer
-- [x] Transformer
-- [x] Reformer
-
-## Citation
-
-If you find the original Autoformer useful, please cite:
-
-```bibtex
-@inproceedings{wu2021autoformer,
-  title={Autoformer: Decomposition Transformers with {Auto-Correlation} for Long-Term Series Forecasting},
-  author={Haixu Wu and Jiehui Xu and Jianmin Wang and Mingsheng Long},
-  booktitle={Advances in Neural Information Processing Systems},
-  year={2021}
-}
-```
 
 ## Acknowledgement
 
