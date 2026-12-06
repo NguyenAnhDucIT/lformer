@@ -6,13 +6,7 @@ Autoformer combines series decomposition with an Auto-Correlation mechanism to d
 
 ## Autoformer vs. Lformer
 
-**1. Deep decomposition architecture**
-
-Autoformer progressively decomposes the input series into trend and seasonal components and refines them through its encoder and decoder.
-
-**2. Series-wise Auto-Correlation and Hydrological Gate**
-
-Auto-Correlation uses the Fourier transform to find highly correlated time delays and aggregates information across those delays. Lformer applies a Hydrological Gate to the encoder's Auto-Correlation values using only observed Kim Long water levels from the input window.
+Lformer retains Autoformer's decomposition and Auto-Correlation architecture, and introduces a **Hydrological Gate** into the encoder's Auto-Correlation mechanism. The gate uses observed Kim Long water levels to scale the correlation values before time-delay aggregation, incorporating flood-alert thresholds as explicit hydrological knowledge rather than relying only on patterns learned from the series.
 
 | Observed Kim Long water level | Gate multiplier |
 | --- | ---: |
@@ -21,8 +15,13 @@ Auto-Correlation uses the Fourier transform to find highly correlated time delay
 | From 2.0 m to below 3.5 m | 3 |
 | 3.5 m or higher | 4 |
 
+<p align="center">
+<img src="./pic/Auto-Correlation.png" height="250" alt="Auto-Correlation mechanism" />
+<br><br>
+<b>Figure 1.</b> Auto-Correlation mechanism extended by Lformer's Hydrological Gate.
+</p>
 
-The gate uses observed water levels only; forecast-horizon water levels are never used to compute it. The report specifies the alert thresholds but not a multiplier formula. The 1/2/3/4 mapping shown above is the implementation used in this repository.
+The gate is computed from denormalized water levels in the observed encoder input window; forecast-horizon water levels are never used. The report specifies the alert thresholds but not a multiplier formula. The 1/2/3/4 mapping shown above is the implementation used in this repository.
 
 ## Get Started
 
