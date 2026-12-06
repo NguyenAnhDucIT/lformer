@@ -15,11 +15,6 @@ Lformer retains Autoformer's decomposition and Auto-Correlation architecture, an
 | From 2.0 m to below 3.5 m | 3 |
 | 3.5 m or higher | 4 |
 
-<p align="center">
-<img src="./pic/Auto-Correlation.png" height="250" alt="Auto-Correlation mechanism" />
-<br><br>
-<b>Figure 1.</b> Auto-Correlation mechanism extended by Lformer's Hydrological Gate.
-</p>
 
 The gate is computed from denormalized water levels in the observed encoder input window; forecast-horizon water levels are never used. The report specifies the alert thresholds but not a multiplier formula. The 1/2/3/4 mapping shown above is the implementation used in this repository.
 
